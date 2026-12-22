@@ -21,7 +21,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import IO, Any, Callable, Optional
 
-from hermes_sdk.terminal import ScriptBackend, ShellScript
+from ._compat import ScriptBackend, ShellScript
 
 from .processes import CommandHandle, LongLivedProcess, service_argv
 from .sandbox import SandboxSession

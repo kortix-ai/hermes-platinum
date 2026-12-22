@@ -6,7 +6,7 @@ import importlib.util
 import logging
 from typing import Any, Callable, Optional
 
-from hermes_sdk.terminal import TerminalEnvironmentProvider
+from ._compat import TerminalEnvironmentProvider
 
 from .environment import PlatinumBackend, PlatinumEnvironment
 from .sandbox import SandboxSession, StateStore

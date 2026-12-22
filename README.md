@@ -25,8 +25,11 @@ What you get:
 
 ## Requirements
 
-- Hermes Agent with the Python plugin SDK (`hermes_sdk`). It is on Hermes's `main` branch; Hermes
-  v1.0.8, the latest release when this was written, does not ship it yet.
+- Hermes Agent v1.0.8 or newer. Where Hermes has the Python plugin SDK (`hermes_sdk`, on `main` at
+  the time of writing) the plugin registers through it; on v1.0.8, which has no `hermes_sdk`, it
+  falls back to the native `register(ctx)` API. Both paths register the same provider and were
+  tested: Hermes v1.0.8 and `main` at `3625c854`. Releases before v1.0.8 lack the `ScriptBackend`
+  class the backend is built on.
 - `plugins.isolation: in_process` (the default). Hermes refuses this kind of backend under
   `plugins.isolation: host`.
 - A Platinum API key. Per Platinum's docs a key with the `sandboxes:write` scope covers every call
@@ -101,7 +104,8 @@ hermes chat
 
 Without a model, `tests/e2e_installed.py` drives the same tools directly, after Hermes's own plugin
 discovery has loaded the installed plugin. Its run against Platinum's Dev environment (plugin
-copied into a fresh `HERMES_HOME` and enabled, `terminal.container_persistent: false`):
+copied into a fresh `HERMES_HOME` and enabled, `terminal.container_persistent: false`), the same on
+Hermes v1.0.8 (native API) and `main` (SDK):
 
 ```text
 terminal     uname -sm; whoami; pwd      -> Linux x86_64 / root / /root
@@ -172,7 +176,10 @@ What this plugin does that you may want to know before installing it:
 - A long-lived stdio process (hosted MCP) reads its output through Platinum's live output stream,
   which keeps the last 256 KiB per stream in the guest. Output that arrives faster than the stream
   is read loses bytes, and the plugin marks the gap in the output. Commands are not affected.
-- `requires_hermes` in `plugin.yaml` is a placeholder until a Hermes release ships `hermes_sdk`.
+- The native-API fallback imports `agent.terminal_env_provider` and `agent.secret_scope`, so
+  `hermes plugins validate --require-sdk` reports them; plain validation passes on v1.0.8 and `main`.
+- A transient API error while a command starts (an HTTP 502, seen once on Dev) fails that one tool
+  call. The plugin does not send the command again, since it may already have started.
 
 ## Tests
 
@@ -186,10 +193,10 @@ export PLATINUM_API_URL=https://api.platinum.dev  # or another Platinum environm
 python -m pytest -c tests/pytest.ini tests -m live
 ```
 
-Run them with the Python of a Hermes checkout that has `hermes_sdk` and with `platinum-sdk`
-importable. `tests/test_conformance_live.py` runs every check in Hermes's
-`terminal_backends/conformance.py` against real sandboxes. Results from the run recorded in
-`SUBMISSION.md`:
+Run them with the Python of a Hermes checkout (v1.0.8 or newer) with `platinum-sdk` importable.
+`tests/test_conformance_live.py` runs every check in Hermes's
+`terminal_backends/conformance.py` against real sandboxes. Results on Platinum's Dev environment,
+the same on Hermes v1.0.8 and on `main` (details in `SUBMISSION.md`):
 
 | Check | Result |
 | --- | --- |

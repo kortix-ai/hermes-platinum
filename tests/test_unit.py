@@ -11,8 +11,10 @@ from typing import Any
 import pytest
 from platinum import ConflictError, NotFoundError
 
+import hermes_platinum as package
 from hermes_platinum import environment as environment_module
-from hermes_platinum import plugin, platinum_provider, processes
+from hermes_platinum import legacy, processes
+from hermes_platinum._compat import HAS_SDK
 from hermes_platinum.environment import PlatinumBackend, PlatinumEnvironment
 from hermes_platinum.processes import CommandHandle, kill_argv, script_argv, service_argv
 from hermes_platinum.provider import PlatinumProvider
@@ -409,15 +411,52 @@ def test_long_lived_processes_start_attach_and_stop(monkeypatch):
     assert env.attach_process("mcp") is None and env.stop_process("mcp") is False
 
 
-def test_plugin_exports_one_provider_factory():
+@pytest.mark.skipif(not HAS_SDK, reason="this Hermes has no hermes_sdk")
+def test_sdk_hermes_gets_one_provider_factory_and_no_register():
     from hermes_sdk.testing import FakeServices
 
-    assert plugin.provider_factories == (platinum_provider,)
+    assert package.plugin.provider_factories == (package.platinum_provider,)
+    assert not hasattr(package, "register")
     services = FakeServices(settings={"platinum_template": "my-template"},
                             secrets={"PLATINUM_API_KEY": "k"}, state={})
-    provider = platinum_provider(services)
+    provider = package.platinum_provider(services)
     assert isinstance(provider, PlatinumProvider) and provider.is_available()
     assert PlatinumSettings.read(provider._setting, provider._secret).template == "my-template"
+
+
+class FakeNativeContext:
+    """The parts of Hermes v1.0.8's ``PluginContext`` the native path uses."""
+
+    def __init__(self, settings: dict) -> None:
+        self.settings = settings
+        self.state = SimpleNamespace(data={})
+        self.state.get = lambda key, default=None: self.state.data.get(key, default)
+        self.state.set = lambda key, value: self.state.data.__setitem__(key, value)
+        self.registered: list = []
+
+    def get_config(self, key: str, default: Any = None) -> Any:
+        return self.settings.get(key, default)
+
+    def register_terminal_environment_provider(self, provider: Any) -> None:
+        self.registered.append(provider)
+
+
+def test_native_api_registers_the_same_provider(monkeypatch):
+    monkeypatch.setenv("PLATINUM_API_KEY", "k")
+    ctx = FakeNativeContext({"platinum_template": "native-template"})
+    if HAS_SDK:
+        assert not hasattr(package, "register")
+        provider = legacy.native_provider(ctx)
+    else:
+        assert not hasattr(package, "plugin")
+        package.register(ctx)
+        [provider] = ctx.registered
+    assert isinstance(provider, PlatinumProvider) and provider.is_available()
+    assert PlatinumSettings.read(provider._setting, provider._secret).template == "native-template"
+    state = legacy.NativeState(ctx.state)
+    state.set("install_id", "abc")
+    state.delete("install_id")
+    assert state.get("install_id") is None
 
 
 def test_stdout_pipe_is_a_real_descriptor():

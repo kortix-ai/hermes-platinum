@@ -10,8 +10,8 @@ description: >
   Platinum cloud sandbox (a Linux microVM), one per Hermes task or per hosted agent. Select it
   with `terminal.backend: platinum`. Persistent mode stops the sandbox at the end of a session
   and resumes it next time; otherwise it is deleted.
-# Placeholder: the first Hermes release that ships hermes_sdk.terminal. v1.0.8 does not.
-requires_hermes: ">=1.0.9"
+# v1.0.8 is the first release with ScriptBackend; it loads register(ctx), newer Hermes the SDK plugin.
+requires_hermes: ">=1.0.8"
 python_dependencies:
   - "platinum-sdk>=0.11.1,<0.13"
 requires_env:

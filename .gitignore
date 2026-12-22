@@ -2,3 +2,6 @@ __pycache__/
 *.py[co]
 .pytest_cache/
 .venv/
+
+# Internal notes for the Platinum team, not published
+PLATINUM-FINDINGS.md

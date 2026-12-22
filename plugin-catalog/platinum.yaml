@@ -8,8 +8,8 @@ description: "Platinum terminal backend: Hermes's terminal, file and code tools 
 maintainer: Platinum
 tier: community
 category: tools
-# Placeholder: the first Hermes release that ships hermes_sdk.terminal (v1.0.8 does not).
-requires_hermes: ">=1.0.9"
+# v1.0.8 is the first release with ScriptBackend (tested on v1.0.8 and on main).
+requires_hermes: ">=1.0.8"
 docs_url: https://github.com/OWNER/hermes-platinum#readme
 version: "0.1.0"
 readme: true
