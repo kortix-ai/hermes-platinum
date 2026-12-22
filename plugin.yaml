@@ -4,7 +4,7 @@ kind: backend
 version: 0.1.0
 author: Platinum
 license: MIT
-homepage: https://github.com/OWNER/hermes-platinum
+homepage: https://github.com/kortix-ai/hermes-platinum
 description: >
   Platinum terminal backend for Hermes Agent: the terminal, file and code tools run in a
   Platinum cloud sandbox (a Linux microVM), one per Hermes task or per hosted agent. Select it

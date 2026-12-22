@@ -42,7 +42,7 @@ From a Git URL, once the repository is public (Hermes asks for consent before it
 `platinum-sdk`):
 
 ```bash
-hermes plugins install https://github.com/OWNER/hermes-platinum --enable
+hermes plugins install https://github.com/kortix-ai/hermes-platinum --enable
 ```
 
 Or copy this directory to `~/.hermes/plugins/platinum` and enable it (the path tested so far):
