@@ -1,0 +1,67 @@
+name: platinum
+label: Platinum
+kind: backend
+version: 0.1.0
+author: Platinum
+license: MIT
+homepage: https://github.com/OWNER/hermes-platinum
+description: >
+  Platinum terminal backend for Hermes Agent: the terminal, file and code tools run in a
+  Platinum cloud sandbox (a Linux microVM), one per Hermes task or per hosted agent. Select it
+  with `terminal.backend: platinum`. Persistent mode stops the sandbox at the end of a session
+  and resumes it next time; otherwise it is deleted.
+# Placeholder: the first Hermes release that ships hermes_sdk.terminal. v1.0.8 does not.
+requires_hermes: ">=1.0.9"
+python_dependencies:
+  - "platinum-sdk>=0.11.1,<0.13"
+requires_env:
+  - PLATINUM_API_KEY
+optional_env:
+  - PLATINUM_API_URL
+config_schema:
+  platinum_template:
+    type: str
+    default: pt-base
+    description: Platinum template each new sandbox boots from.
+  platinum_persistent:
+    type: bool
+    description: >
+      Keep the sandbox between sessions (stop and resume) instead of deleting it. Unset follows
+      terminal.container_persistent.
+  platinum_api_url:
+    type: str
+    default: https://api.platinum.dev
+    description: Platinum API base URL. PLATINUM_API_URL is used when this is unset.
+  platinum_region:
+    type: str
+    default: ""
+    description: Region for new sandboxes. Empty uses the template's region.
+  platinum_cpu:
+    type: int
+    default: 0
+    description: vCPUs for new sandboxes. 0 uses the template's size.
+  platinum_ram_mb:
+    type: int
+    default: 0
+    description: Memory in MB for new sandboxes. 0 uses the template's size.
+  platinum_disk_gb:
+    type: int
+    default: 0
+    description: Disk in GB for new sandboxes. 0 uses the template's size.
+  platinum_auto_stop_minutes:
+    type: int
+    default: 30
+    description: Platinum stops a sandbox after this many idle minutes (0 never). The next command starts it again.
+  platinum_internet:
+    type: bool
+    default: true
+    description: Outbound internet access for new sandboxes. false blocks all outbound traffic.
+  platinum_allow_out:
+    type: list
+    default: []
+    description: >
+      Outbound allow-list (hostnames, *.wildcards, IPv4 addresses or CIDRs). When set, every
+      other destination is blocked.
+provides_tools: []
+provides_hooks: []
+provides_middleware: []
