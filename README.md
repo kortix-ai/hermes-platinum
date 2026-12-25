@@ -219,3 +219,7 @@ named `srv` and expects it to echo its input (the stub runs `cat`), so each test
 ## License
 
 MIT. See [LICENSE](LICENSE).
+
+## See also
+
+- [Hermes Agent config.yaml generator and checker](https://agentharnessguide.com/hermes-agent-config-generator/) and the [agent harness comparison](https://agentharnessguide.com/)
